@@ -15,8 +15,8 @@ export function GameControls({
   error,
   onToggleListen,
 }: Props) {
-  // Reassure the user about local-only audio handling at the exact moment
-  // they're deciding to grant mic access — not just on the landing page.
+  // Warn about cloud speech processing at the exact moment the user is
+  // deciding to grant mic access — not just on the landing page.
   const showPrivacyNote = isSupported && !isListening && !error;
 
   return (
@@ -49,7 +49,7 @@ export function GameControls({
       </div>
       {showPrivacyNote && (
         <p className="text-xs text-slate-500 text-right">
-          Audio is processed locally · never recorded · never uploaded
+          Most browsers send mic audio to a cloud service to transcribe it
         </p>
       )}
     </div>
