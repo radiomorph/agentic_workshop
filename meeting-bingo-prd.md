@@ -391,35 +391,19 @@ function checkForBuzzwords(transcript: string, cardWords: string[]): string[] {
 
 ### 5.4 Privacy Architecture
 
+```mermaid
+flowchart TD
+    A[Microphone Audio] --> B[Web Speech API]
+    B --> C[Browser-Local Text Processing]
+    C --> D["Buzzword Detection<br/>(Client-side only)"]
+    D --> E["Game State Update<br/>(localStorage)"]
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    PRIVACY BY DESIGN                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────────────┐ │
-│  │ Microphone  │───▶│ Web Speech  │───▶│ Browser-Local       │ │
-│  │   Audio     │    │    API      │    │ Text Processing     │ │
-│  └─────────────┘    └─────────────┘    └──────────┬──────────┘ │
-│                                                    │            │
-│                                                    ▼            │
-│                                        ┌─────────────────────┐ │
-│                                        │ Buzzword Detection  │ │
-│                                        │ (Client-side only)  │ │
-│                                        └──────────┬──────────┘ │
-│                                                    │            │
-│                                                    ▼            │
-│                                        ┌─────────────────────┐ │
-│                                        │ Game State Update   │ │
-│                                        │ (localStorage)      │ │
-│                                        └─────────────────────┘ │
-│                                                                 │
-│  ✅ Audio never leaves device                                   │
-│  ✅ No server transmission                                      │
-│  ✅ No recording or storage                                     │
-│  ✅ Transcription discarded immediately after processing        │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+
+**Privacy guarantees:**
+- ✅ Audio never leaves device
+- ✅ No server transmission
+- ✅ No recording or storage
+- ✅ Transcription discarded immediately after processing
 
 ---
 
@@ -427,18 +411,12 @@ function checkForBuzzwords(transcript: string, cardWords: string[]): string[] {
 
 ### 6.1 Screen Flow
 
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Landing   │────▶│  Category   │────▶│    Game     │────▶│    Win      │
-│    Page     │     │  Selection  │     │   Active    │     │   Screen    │
-└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
-                                               │
-                                               │ (if no win)
-                                               ▼
-                                        ┌─────────────┐
-                                        │  Continue   │
-                                        │  or Reset   │
-                                        └─────────────┘
+```mermaid
+flowchart LR
+    L[Landing Page] --> CS[Category Selection]
+    CS --> GA[Game Active]
+    GA --> W[Win Screen]
+    GA -->|if no win| CR[Continue or Reset]
 ```
 
 ### 6.2 Landing Page Layout
@@ -600,44 +578,41 @@ function checkForBuzzwords(transcript: string, cardWords: string[]): string[] {
 
 ### 7.1 Component Tree
 
-```
-App
-├── LandingPage
-│   ├── Header
-│   ├── HeroSection
-│   └── HowItWorks
-│
-├── CategorySelection
-│   ├── CategoryCard (×3)
-│   └── BackButton
-│
-├── GameBoard
-│   ├── GameHeader
-│   │   ├── Logo
-│   │   ├── StatusIndicator (listening/paused)
-│   │   └── ProgressCounter
-│   │
-│   ├── BingoCard
-│   │   └── BingoSquare (×25)
-│   │
-│   ├── TranscriptPanel
-│   │   ├── LiveTranscript
-│   │   └── DetectedWords
-│   │
-│   └── GameControls
-│       ├── NewCardButton
-│       └── ListeningToggle
-│
-├── WinScreen
-│   ├── Confetti
-│   ├── WinningCard
-│   ├── GameStats
-│   └── ShareButton
-│
-└── Shared
-    ├── Button
-    ├── Card
-    └── Toast
+```mermaid
+flowchart TD
+    App --> LP[LandingPage]
+    LP --> H[Header]
+    LP --> HS[HeroSection]
+    LP --> HW[HowItWorks]
+
+    App --> CSel[CategorySelection]
+    CSel --> CC["CategoryCard (×3)"]
+    CSel --> BB[BackButton]
+
+    App --> GB[GameBoard]
+    GB --> GH[GameHeader]
+    GH --> Logo
+    GH --> SI["StatusIndicator<br/>(listening/paused)"]
+    GH --> PC[ProgressCounter]
+    GB --> BC[BingoCard]
+    BC --> BSq["BingoSquare (×25)"]
+    GB --> TP[TranscriptPanel]
+    TP --> LT[LiveTranscript]
+    TP --> DW[DetectedWords]
+    GB --> GC[GameControls]
+    GC --> NCB[NewCardButton]
+    GC --> LTog[ListeningToggle]
+
+    App --> WS[WinScreen]
+    WS --> Conf[Confetti]
+    WS --> WC[WinningCard]
+    WS --> GS[GameStats]
+    WS --> SB[ShareButton]
+
+    App --> Shared
+    Shared --> Btn[Button]
+    Shared --> Card
+    Shared --> Toast
 ```
 
 ### 7.2 Key Component Interfaces

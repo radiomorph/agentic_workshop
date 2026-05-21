@@ -41,88 +41,55 @@ This architecture plan defines the technical design for Meeting Bingo, a browser
 
 ### High-Level Overview
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              BROWSER ENVIRONMENT                             │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │                         REACT APPLICATION                              │  │
-│  │                                                                        │  │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────────────┐ │  │
-│  │  │   UI Layer   │  │  Game Logic  │  │    Speech Recognition        │ │  │
-│  │  │              │  │              │  │                              │ │  │
-│  │  │ • Components │  │ • Card Gen   │  │ • Web Speech API             │ │  │
-│  │  │ • Layouts    │  │ • Win Check  │  │ • Transcript Processing      │ │  │
-│  │  │ • Styles     │  │ • Scoring    │  │ • Word Detection             │ │  │
-│  │  └──────┬───────┘  └──────┬───────┘  └──────────────┬───────────────┘ │  │
-│  │         │                 │                         │                  │  │
-│  │         └─────────────────┼─────────────────────────┘                  │  │
-│  │                           │                                            │  │
-│  │                    ┌──────▼──────┐                                     │  │
-│  │                    │   Context   │                                     │  │
-│  │                    │    State    │                                     │  │
-│  │                    └──────┬──────┘                                     │  │
-│  │                           │                                            │  │
-│  │                    ┌──────▼──────┐                                     │  │
-│  │                    │ localStorage│                                     │  │
-│  │                    │ Persistence │                                     │  │
-│  │                    └─────────────┘                                     │  │
-│  │                                                                        │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-│  ┌───────────────────────────────────────────────────────────────────────┐  │
-│  │                     BROWSER APIS (Built-in, Free)                      │  │
-│  │                                                                        │  │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐   │  │
-│  │  │ Web Speech  │  │   Audio     │  │   Clipboard │  │   Share     │   │  │
-│  │  │     API     │  │   Context   │  │     API     │  │     API     │   │  │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘   │  │
-│  │                                                                        │  │
-│  └────────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    │ HTTPS
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              VERCEL EDGE NETWORK                             │
-│                         (Static Hosting, CDN, SSL)                           │
-│                                                                             │
-│                           meetingbingo.vercel.app                           │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    subgraph BROWSER["BROWSER ENVIRONMENT"]
+        subgraph REACT["REACT APPLICATION"]
+            UI["UI Layer<br/>• Components<br/>• Layouts<br/>• Styles"]
+            GAME["Game Logic<br/>• Card Gen<br/>• Win Check<br/>• Scoring"]
+            SPEECH["Speech Recognition<br/>• Web Speech API<br/>• Transcript Processing<br/>• Word Detection"]
+            CTX["Context State"]
+            LS["localStorage Persistence"]
+            UI --> CTX
+            GAME --> CTX
+            SPEECH --> CTX
+            CTX --> LS
+        end
+        subgraph APIS["BROWSER APIs (Built-in, Free)"]
+            WS["Web Speech API"]
+            AC["Audio Context"]
+            CB["Clipboard API"]
+            SH["Share API"]
+        end
+    end
+    VERCEL["VERCEL EDGE NETWORK<br/>(Static Hosting, CDN, SSL)<br/>meetingbingo.vercel.app"]
+    BROWSER -->|HTTPS| VERCEL
 ```
 
 ### Data Flow Architecture
 
+**1. Card Generation Flow**
+
+```mermaid
+flowchart LR
+    A1[Select Category] --> A2[Shuffle Words] --> A3[Pick 24 Words] --> A4[Render Card]
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│                            DATA FLOW                                      │
-└──────────────────────────────────────────────────────────────────────────┘
 
-1. CARD GENERATION FLOW
-   ┌───────────┐    ┌───────────┐    ┌───────────┐    ┌───────────┐
-   │  Select   │───▶│  Shuffle  │───▶│  Pick 24  │───▶│  Render   │
-   │ Category  │    │   Words   │    │   Words   │    │   Card    │
-   └───────────┘    └───────────┘    └───────────┘    └───────────┘
+**2. Speech Recognition Flow**
 
-2. SPEECH RECOGNITION FLOW
-   ┌───────────┐    ┌───────────┐    ┌───────────┐    ┌───────────┐
-   │   Audio   │───▶│  Speech   │───▶│ Transcript│───▶│   Word    │
-   │   Input   │    │    API    │    │   Text    │    │ Detection │
-   └───────────┘    └───────────┘    └───────────┘    └─────┬─────┘
-                                                            │
-   ┌───────────┐    ┌───────────┐    ┌───────────┐         │
-   │  Update   │◀───│  Fill     │◀───│  Match    │◀────────┘
-   │    UI     │    │  Square   │    │  Found?   │
-   └───────────┘    └───────────┘    └───────────┘
+```mermaid
+flowchart LR
+    B1[Audio Input] --> B2[Speech API] --> B3[Transcript Text] --> B4[Word Detection]
+    B4 --> B5{Match Found?}
+    B5 -->|Yes| B6[Fill Square] --> B7[Update UI]
+```
 
-3. WIN DETECTION FLOW
-   ┌───────────┐    ┌───────────┐    ┌───────────┐    ┌───────────┐
-   │  Square   │───▶│  Check    │───▶│  BINGO?   │───▶│ Celebrate │
-   │  Filled   │    │  Lines    │    │   Yes!    │    │   & Share │
-   └───────────┘    └───────────┘    └───────────┘    └───────────┘
+**3. Win Detection Flow**
+
+```mermaid
+flowchart LR
+    C1[Square Filled] --> C2[Check Lines] --> C3{BINGO?}
+    C3 -->|Yes| C4[Celebrate & Share]
 ```
 
 ---

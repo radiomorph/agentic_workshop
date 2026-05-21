@@ -84,33 +84,34 @@ Meeting Bingo transforms the universal frustration of corporate meetings into an
 
 ### Journey Overview
 
+```mermaid
+flowchart LR
+    subgraph P1["Phase 1: Discovery<br/>😐 → 😮<br/>'This exists?'"]
+        D1["Hear about it"]
+    end
+    subgraph P2["Phase 2: Setup<br/>😮 → 😊<br/>'Let's play'"]
+        D2["Create or join game"]
+    end
+    subgraph P3["Phase 3: Gameplay<br/>😊 → 😆<br/>'It heard that!'"]
+        D3["Meeting starts"]
+    end
+    subgraph P4["Phase 4: BINGO!<br/>😆 → 🎉<br/>'I WON!'"]
+        D4["BINGO moment"]
+    end
+    subgraph P5["Phase 5: Aftermath<br/>🎉 → 😄<br/>'Again!'"]
+        D5["Share results"]
+    end
+    D1 --> D2 --> D3 --> D4 --> D5
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                           MEETING BINGO USER JOURNEY                             │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                  │
-│  PHASE 1          PHASE 2           PHASE 3           PHASE 4         PHASE 5   │
-│  ─────────        ─────────         ─────────         ─────────       ─────────  │
-│  DISCOVERY        SETUP             GAMEPLAY          BINGO!          AFTERMATH  │
-│                                                                                  │
-│  "This exists?"   "Let's play"      "It heard that!"  "I WON!"       "Again!"   │
-│                                                                                  │
-│     😐 → 😮          😮 → 😊           😊 → 😆            😆 → 🎉         🎉 → 😄    │
-│                                                                                  │
-│  ┌─────────┐     ┌─────────┐       ┌─────────┐       ┌─────────┐    ┌─────────┐ │
-│  │ Hear    │     │ Create  │       │ Meeting │       │ BINGO   │    │ Share   │ │
-│  │ about   │────▶│ or join │──────▶│ starts  │──────▶│ moment  │───▶│ results │ │
-│  │ it      │     │ game    │       │         │       │         │    │         │ │
-│  └─────────┘     └─────────┘       └─────────┘       └─────────┘    └─────────┘ │
-│                                                                                  │
-│  TOUCHPOINTS:    TOUCHPOINTS:      TOUCHPOINTS:      TOUCHPOINTS:   TOUCHPOINTS:│
-│  • Colleague     • Landing page    • Bingo card      • Celebration  • Results   │
-│  • Slack         • Game creation   • Auto-fill       • Animation    • Share     │
-│  • Social        • Share link      • Transcription   • Sound (opt)  • History   │
-│                  • Card preview    • Progress        • Leaderboard  • Rematch   │
-│                                                                                  │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+
+**Touchpoints by phase:**
+
+| Discovery | Setup | Gameplay | BINGO! | Aftermath |
+|-----------|-------|----------|--------|-----------|
+| Colleague | Landing page | Bingo card | Celebration | Results |
+| Slack | Game creation | Auto-fill | Animation | Share |
+| Social | Share link | Transcription | Sound (opt) | History |
+|  | Card preview | Progress | Leaderboard | Rematch |
 
 ---
 
@@ -677,29 +678,15 @@ Meeting Bingo transforms the universal frustration of corporate meetings into an
 
 ## Emotional Journey Graph
 
+```mermaid
+xychart-beta
+    title "Emotional Arc Over Time"
+    x-axis ["Start (😐)", "Setup Complete (😊)", "First Auto-fill (✨)", "Near Bingo (😆)", "BINGO! (🎉)", "Share & Remember (😊)"]
+    y-axis "Emotion Intensity" 0 --> 10
+    line [3, 5, 7, 8, 10, 7]
 ```
-EMOTION
-  ^
-  |                                              🎉 BINGO!
-  |                                             /   Peak Joy
-  |                                    Near    /
-  |                                   Bingo   /
-  |                               Tension   /
-  |                First         /        /
-  |               Auto-fill    /        /
-  |    Setup      Delight    /        /        Share &
-  |   Complete      ✨     /        /          Remember
-  |       |         |    /        /              😊
-  | Start |         |  /        /                |
-  |   😐  |    😊   |/   😆   /                  |
-  |       |        /        /                    |
-  |       |      /        /                      |
-  |       |    /        /                        |
-  |       |  /        /                          |
-  +-------+/--------/----------------------------+-----> TIME
-         Setup   Gameplay        Win          After
-          5min    10-30min      instant       5min
-```
+
+**Timeline:** Setup ~5min → Gameplay 10–30min → Win (instant) → After ~5min
 
 ---
 
