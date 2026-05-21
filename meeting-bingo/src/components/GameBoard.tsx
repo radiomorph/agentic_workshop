@@ -5,6 +5,7 @@ import { BingoCard } from './BingoCard';
 import { TranscriptPanel } from './TranscriptPanel';
 import { GameControls } from './GameControls';
 import { WinScreen } from './WinScreen';
+import { MicPrivacyNotice } from './MicPrivacyNotice';
 import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { detectBuzzwords } from '../lib/wordDetector';
 import { getOneAwaySquares } from '../lib/bingoChecker';
@@ -18,6 +19,9 @@ interface Props {
 
 export function GameBoard({ state, onToggleSquare, onFillSquareByWord, onReset }: Props) {
   const [lastDetected, setLastDetected] = useState<string | null>(null);
+  // PEN-01: the first mic activation is gated behind a one-time consent notice.
+  const [micConsented, setMicConsented] = useState(false);
+  const [showMicNotice, setShowMicNotice] = useState(false);
 
   // Keep refs of the current card so the speech chunk callback (which lives
   // for the lifetime of the recognition session) always sees fresh state
@@ -82,8 +86,23 @@ export function GameBoard({ state, onToggleSquare, onFillSquareByWord, onReset }
   const isWon = state.status === 'won';
 
   const toggleListen = () => {
-    if (speech.isListening) speech.stop();
-    else speech.start();
+    if (speech.isListening) {
+      speech.stop();
+      return;
+    }
+    // PEN-01: speech recognition streams mic audio to a cloud service, so the
+    // first activation must pass through the consent notice.
+    if (!micConsented) {
+      setShowMicNotice(true);
+      return;
+    }
+    speech.start();
+  };
+
+  const acceptMicNotice = () => {
+    setMicConsented(true);
+    setShowMicNotice(false);
+    speech.start();
   };
 
   return (
@@ -139,6 +158,12 @@ export function GameBoard({ state, onToggleSquare, onFillSquareByWord, onReset }
       </div>
 
       {isWon && <WinScreen state={state} onPlayAgain={onReset} />}
+      {showMicNotice && (
+        <MicPrivacyNotice
+          onConfirm={acceptMicNotice}
+          onCancel={() => setShowMicNotice(false)}
+        />
+      )}
     </div>
   );
 }

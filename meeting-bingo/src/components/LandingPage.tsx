@@ -32,7 +32,9 @@ export function LandingPage({ onStart }: Props) {
         </div>
 
         <p className="text-xs text-slate-500 text-center">
-          Audio is processed in your browser. Nothing is recorded or uploaded.
+          Heads up: in most browsers, speech is transcribed by a cloud service, so
+          your microphone audio leaves this device. Don't use auto-fill in
+          confidential meetings.
         </p>
       </div>
     </div>
